@@ -1,10 +1,10 @@
-services:
+﻿services:
   auth-svc:
     build:
       context: ../../cna
       dockerfile: services/auth-svc/Dockerfile
     environment:
-      JWT_SECRET: "examen-ci-secret-key-2026"
+      JWT_SECRET: "examen-ci-secret-key-2026-32bytes-ok!"
       JWT_ALGORITHM: "HS256"
       JWT_TTL_SECONDS: "900"
       CACHE_TTL_SECONDS: "2"
@@ -35,7 +35,10 @@ services:
     command: ["python", "/app/monolito_stub.py"]
 
   gateway:
-    image: nginx:1.28-alpine
+    image: python:3.13-slim-bookworm
+    working_dir: /app
+    volumes:
+      - ../../examen/stubs:/app:ro
     depends_on:
       auth-svc:
         condition: service_healthy
@@ -43,7 +46,11 @@ services:
         condition: service_started
       monolito-stub:
         condition: service_started
+    environment:
+      GATEWAY_PORT: "8080"
+      AUTH_SVC_URL: "http://auth-svc:8000"
+      BACKEND_STUB_URL: "http://backend-stub:8081"
+      MONOLITO_STUB_URL: "http://monolito-stub:8080"
+    command: ["sh", "-c", "pip install --no-cache-dir httpx && python /app/gateway_e2e.py"]
     ports:
       - "18080:8080"
-    volumes:
-      - ./nginx-e2e.conf:/etc/nginx/conf.d/default.conf:ro
