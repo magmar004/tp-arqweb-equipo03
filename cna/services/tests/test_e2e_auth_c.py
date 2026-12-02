@@ -1,4 +1,4 @@
-import base64
+﻿import base64
 import json
 import os
 import subprocess
@@ -7,7 +7,7 @@ import httpx
 import jwt
 
 GATEWAY_URL = os.environ.get("E2E_GATEWAY_URL", "http://127.0.0.1:18080")
-JWT_SECRET = os.environ.get("E2E_JWT_SECRET", "examen-ci-secret-key-2026")
+JWT_SECRET = os.environ.get("E2E_JWT_SECRET", "examen-ci-secret-key-2026-32bytes-ok!")
 COMPOSE_FILE = "examen/stubs/docker-compose.examen.yml"
 
 
@@ -27,7 +27,7 @@ def test_t1_token_valido_200_y_sin_token_401():
         assert r_no_tok.status_code == 401
         assert "Bearer" in r_no_tok.headers.get("WWW-Authenticate", "")
 
-        # Con token válido -> 200
+        # Con token vÃ¡lido -> 200
         tok = _get_token(client, "client-reader", "secreto-reader-123")
         r_ok = client.get(
             f"{GATEWAY_URL}/v2/search",
@@ -97,7 +97,7 @@ def test_t3_caida_auth_svc_protegidas_503_y_monolito_200():
         # Detener auth-svc
         subprocess.run(["docker", "compose", "-f", COMPOSE_FILE, "stop", "auth-svc"], check=True)
         try:
-            # Ninguna petición a rutas protegidas debe devolver 200; deben responder 503
+            # Ninguna peticiÃ³n a rutas protegidas debe devolver 200; deben responder 503
             for _ in range(3):
                 r_prot = client.get(f"{GATEWAY_URL}/v2/search", headers=headers)
                 assert r_prot.status_code == 503
