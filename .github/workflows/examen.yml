@@ -1,0 +1,38 @@
+name: Examen Variante C CI
+
+on:
+  push:
+    branches:
+      - Primer-Final-CNA
+
+jobs:
+  examen-ci:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repositorio
+        uses: actions/checkout@v4
+
+      - name: Configurar Python 3.13
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+
+      - name: Instalar dependencias de pruebas
+        run: |
+          python -m pip install --upgrade pip
+          pip install fastapi uvicorn pyjwt bcrypt pytest httpx pyyaml
+
+      - name: Ejecutar pruebas unitarias y de contrato (make examen-test)
+        run: make examen-test
+
+      - name: Ejecutar pruebas E2E T1-T4 y verificacion (make examen-e2e)
+        run: make examen-e2e
+
+      - name: Subir artefacto resultados-examen
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: resultados-examen
+          path: |
+            resultados/*.xml
+            resultados/verificacion.json
