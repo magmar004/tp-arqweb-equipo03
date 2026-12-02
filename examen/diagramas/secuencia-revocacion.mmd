@@ -1,0 +1,16 @@
+sequenceDiagram
+    autonumber
+    actor Cliente as Cliente API
+    participant GW as Gateway Nginx
+    participant Auth as auth-svc
+    participant Svc as Servicio /v2/*
+
+    Note over Cliente,Auth: 1. Revocacion previa del token
+    Cliente->>Auth: POST /v2/auth/revoke {"jti": "jwt-123"}
+    Auth-->>Cliente: 200 OK (revocado en <= 5s)
+
+    Note over Cliente,Svc: 2. Camino de error: peticion con token revocado
+    Cliente->>GW: GET /v2/search (Authorization: Bearer <jwt con jti-123>)
+    GW->>Auth: auth_request validar token y scope search:read
+    Auth-->>GW: 401 Unauthorized (token revocado)
+    GW-->>Cliente: 401 JSON + WWW-Authenticate: Bearer
