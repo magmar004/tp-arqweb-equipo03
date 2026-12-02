@@ -1,0 +1,1 @@
+"""Servicio de autenticación y autorización por scopes (Variante C)."""
