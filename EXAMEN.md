@@ -28,3 +28,16 @@
 ## Limitaciones conocidas
 * La caché de validación (como máximo 30 segundos) implica que un token ya emitido podría tardar hasta el TTL configurado en la caché si no se invalida vía `POST /v2/auth/revoke`, el cual aplica rechazo en un máximo de 5 segundos.
 * Las pruebas de entorno en VM (`EX-C-E1-*`) dependen de la configuración local de red y contenedores en VirtualBox/Ubuntu.
+
+## Evidencias y resultados del Experimento E1
+* **Capturas en `examen/evidencias/`:** `EX-C-CI-actions.png`, `EX-C-E1-01-curl.png`, `EX-C-E1-02-latencia.png` y `EX-C-E1-03-caida-auth.png`.
+* **E1-01 (`curl -i`):** 10 llamadas HTTPS cubriendo `200`, `401`, `403` y `503`; `client-reader` con `jti` `adc5332b-c98b-43fa-88d8-c744c1f6380c` y `client-auditor` con `jti` `11de18fd-2f71-407d-bea8-a357a182454f`.
+* **E1-02 (Latencia p95 en 100 peticiones):** `p95` con validación `7.86 ms` (avg `5.67 ms`) vs sin validación `7.35 ms` (avg `5.58 ms`), diferencia de `0.51 ms`.
+* **E1-03 (Caída de `auth-svc` por 60 s):** `HTTP 503` durante los 60 s (`0` peticiones `200` sin autenticar) y recuperación en `12.78 ms` (`HTTP 200`).
+
+## Estado de requisitos (R1–R5)
+* **R1 – Emisión JWT y TTL (15 min):** `completo`
+* **R2 – Validación en gateway (`auth_request` / caché <= 30 s):** `completo`
+* **R3 – Control de acceso por scopes / roles y fallo seguro `503`:** `completo`
+* **R4 – Clientes máquina con secreto hasheado y revocación (`<= 5 s`):** `completo`
+* **R5 – Métricas Prometheus y contrato OpenAPI:** `completo`
